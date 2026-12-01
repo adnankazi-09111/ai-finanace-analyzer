@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>AI-Powered Personal Finance Analyzer</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=20261129d">
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261129d">
+  <link rel="stylesheet" href="/static/css/components.css?v=20261129d">
+  <!-- Chart.js & Local Three.js WebGL Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="/static/js/vendor/three.min.js"></script>
+</head>
+<body>
+  <!-- Subtle Ambient 3D WebGL Spatial Backdrop -->
+  <div class="studio-ambient-bg" aria-hidden="true">
+    <canvas id="studio-ambient-canvas"></canvas>
+  </div>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo">⚡</div>
+        <div>
+          <div class="brand-title">FinanceAI</div>
+          <div class="brand-subtitle">Intelligence Engine</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-link active" data-view="view-overview">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Overview</span>
+        </a>
+        <a class="nav-link" data-view="view-transactions">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span>Transactions</span>
+        </a>
+        <a class="nav-link" data-view="view-goals">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Savings Goals</span>
+        </a>
+        <a class="nav-link" data-view="view-budgets">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Budgets & Alerts</span>
+        </a>
+        <a class="nav-link" data-view="view-subscriptions">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Subscriptions & Bills</span>
+        </a>
+        <a class="nav-link" data-view="view-wealth">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+          <span>Net Worth & Debt</span>
+        </a>
+        <a class="nav-link" data-view="view-forecasting">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          <span>ML Forecasting & Simulator</span>
+        </a>
+        <a class="nav-link" data-view="view-anomalies">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <span>Anomaly Detection</span>
+        </a>
+        <a class="nav-link" data-view="view-clusters">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span>Behavioral Clusters</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div id="user-avatar-initials" class="user-avatar">U</div>
+          <div class="user-info">
+            <div id="user-display-name" class="user-name">Loading...</div>
+            <div id="user-display-email" class="user-email">...</div>
+          </div>
+          <button id="logout-btn" class="btn btn-icon btn-sm" title="Sign Out" style="background: transparent; border: none; color: #EF4444; font-size: 1.1rem; cursor: pointer;">
+            🚪
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+      <!-- Top Sticky Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <h1 id="view-title">Overview Dashboard</h1>
+          <p>Real-time analytics & machine learning insights</p>
+        </div>
+        <div class="header-right">
+          <select id="header-currency-select" class="filter-select" title="Switch Account Currency" style="max-width: 96px;">
+            <option value="USD">USD ($)</option>
+            <option value="INR">INR (₹)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="CAD">CAD ($)</option>
+            <option value="AUD">AUD ($)</option>
+            <option value="JPY">JPY (¥)</option>
+          </select>
+
+          <!-- Report Export Dropdown -->
+          <div class="dropdown" id="export-dropdown">
+            <button class="btn btn-secondary" onclick="document.getElementById('export-dropdown').classList.toggle('active')">
+              <span>📊</span> Export Statement ▾
+            </button>
+            <div class="dropdown-content">
+              <a href="#" class="dropdown-item" onclick="const t = localStorage.getItem('token') || ''; window.open('/api/analytics/export/pdf' + (t ? '?token=' + encodeURIComponent(t) : ''), '_blank'); document.getElementById('export-dropdown').classList.remove('active'); return false;">
+                <span>📕</span> Download Official PDF (.pdf)
+              </a>
+              <a href="#" class="dropdown-item" onclick="const t = localStorage.getItem('token') || ''; window.open('/api/analytics/report/html?autoprint=true' + (t ? '&token=' + encodeURIComponent(t) : ''), '_blank'); document.getElementById('export-dropdown').classList.remove('active'); return false;">
+                <span>🖨️</span> Printable Statement (Save as PDF)
+              </a>
+              <a href="#" class="dropdown-item" onclick="const t = localStorage.getItem('token') || ''; window.location.href = '/api/analytics/export/excel' + (t ? '?token=' + encodeURIComponent(t) : ''); document.getElementById('export-dropdown').classList.remove('active'); return false;">
+                <span>📗</span> Download Excel Workbook (.xlsx)
+              </a>
+              <a href="#" class="dropdown-item" onclick="const t = localStorage.getItem('token') || ''; window.open('/api/analytics/export/tax-report' + (t ? '?token=' + encodeURIComponent(t) : ''), '_blank'); document.getElementById('export-dropdown').classList.remove('active'); return false;">
+                <span>🧾</span> Tax Deduction Dossier
+              </a>
+            </div>
+          </div>
+
+          <div class="graph-mode-switch" role="group" aria-label="Graph visualization mode" style="display:inline-flex; align-items:center; background:var(--bg-primary); border:1px solid var(--border-subtle); border-radius:999px; padding:2px; gap:2px;">
+            <button type="button" id="btn-graph-2d" class="btn btn-sm" style="border-radius:999px; padding:5px 11px; border:none;">2D Graphs</button>
+            <button type="button" id="btn-graph-3d" class="btn btn-sm" style="border-radius:999px; padding:5px 11px; border:none;">3D Graphs</button>
+          </div>
+          <a href="/showcase" class="btn btn-secondary btn-sm" title="Open Fullscreen 3D Landing">✨ Showcase</a>
+          <button type="button" id="btn-studio-toggle-3d" class="btn btn-secondary btn-sm">Pause 3D</button>
+          <button id="theme-toggle-btn" class="btn btn-icon" title="Toggle Theme">☀️</button>
+          <button id="btn-open-csv-modal" class="btn btn-secondary">
+            <span>📄</span> Upload CSV
+          </button>
+          <button id="btn-open-add-modal" class="btn btn-primary">
+            <span>+</span> Add Transaction
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content-body">
+
+        <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+        <div id="view-overview" class="spa-view">
+          <!-- Interactive 3D Neural Core Telemetry Banner -->
+          <section class="orb-telemetry-card" aria-label="3D Financial Telemetry Core">
+            <div class="mini-orb-wrap">
+              <canvas id="overview-orb-canvas"></canvas>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                <span class="badge badge-info">● 3D NEURAL WEALTH CORE • DRAG TO ORBIT</span>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  <button type="button" class="btn btn-secondary btn-sm studio-orb-mode" data-mode="equilibrium">Equilibrium</button>
+                  <button type="button" class="btn btn-secondary btn-sm studio-orb-mode" data-mode="forecast">Forecast Surge</button>
+                  <button type="button" class="btn btn-secondary btn-sm studio-orb-mode" data-mode="anomaly">Anomaly Pulse</button>
+                </div>
+              </div>
+              <h2 style="font-size:1.35rem; font-weight:800; letter-spacing:-0.02em; color:var(--text-primary); margin:0;">
+                Spatial Cashflow &amp; AI Risk Telemetry
+              </h2>
+              <p style="font-size:0.86rem; color:var(--text-secondary); margin:0;">
+                Interactive WebGL energy core reacts dynamically to your live cashflow predictions, outlier alerts, and compound net-worth status.
+              </p>
+            </div>
+          </section>
+
+          <!-- 4 KPI Summary Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">Total Income</span>
+                <div class="kpi-icon-wrap icon-income">💰</div>
+              </div>
+              <div id="kpi-income" class="kpi-value">$0.00</div>
+              <div class="kpi-footer">
+                <span id="kpi-income-delta" class="delta-pill delta-up">↑ 0% MoM</span>
+                <span>vs last month</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">Total Expenses</span>
+                <div class="kpi-icon-wrap icon-expense">💳</div>
+              </div>
+              <div id="kpi-expense" class="kpi-value">$0.00</div>
+              <div class="kpi-footer">
+                <span id="kpi-expense-delta" class="delta-pill delta-down">↓ 0% MoM</span>
+                <span>vs last month</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">Net Savings</span>
+                <div class="kpi-icon-wrap icon-savings">📈</div>
+              </div>
+              <div id="kpi-savings" class="kpi-value">$0.00</div>
+              <div class="kpi-footer">
+                <span>Cumulative surplus</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-title">Savings Rate</span>
+                <div class="kpi-icon-wrap icon-rate">🎯</div>
+              </div>
+              <div id="kpi-rate" class="kpi-value">0.0%</div>
+              <div class="kpi-footer">
+                <span>Target: 20.0%+</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live AI Insights Feed -->
+          <div id="live-insights-container"></div>
+
+          <!-- Charts Row -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Monthly Cash Flow (Income vs. Expense)</h3>
+                <span class="badge badge-info">Historical Breakdown</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="cashflow-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Expense by Category</h3>
+                <span class="badge badge-info">Distribution</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="category-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Velocity Trendline & Subscriptions Row -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">30-Day Spending Velocity</h3>
+                <span class="badge badge-info">Daily Outflow</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="velocity-chart"></canvas>
+              </div>
+            </div>
+
+            <!-- Recurring Subscriptions & Money Leaks Card -->
+            <div class="chart-card" id="subscriptions-summary-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Subscriptions & Silent Leaks</h3>
+                <span class="badge badge-warning" id="sub-count-badge">Active</span>
+              </div>
+              <div id="subscriptions-list-preview" style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 280px;">
+                <!-- Populated via script -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 2: TRANSACTIONS ==================== -->
+        <div id="view-transactions" class="spa-view" style="display: none;">
+          <div class="table-card">
+            <div class="table-header-tools">
+              <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="search-transactions" placeholder="Search merchant, memo...">
+              </div>
+              <div class="filter-group">
+                <select id="filter-type" class="filter-select">
+                  <option value="">All Types</option>
+                  <option value="income">Income Only</option>
+                  <option value="expense">Expense Only</option>
+                </select>
+                <select id="filter-category" class="filter-select">
+                  <option value="">All Categories</option>
+                </select>
+                <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; color:var(--text-secondary); cursor:pointer;">
+                  <input type="checkbox" id="filter-tax-only"> 🧾 Tax Only
+                </label>
+                <button id="btn-export-csv" type="button" class="btn btn-secondary btn-sm">⬇️ Export CSV</button>
+              </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="transactions-tbody">
+                  <!-- Populated via transactions.js -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-pagination">
+              <div id="pagination-info">Showing 0 of 0</div>
+              <div class="pagination-controls">
+                <button id="btn-prev-page" class="btn btn-secondary btn-sm">Previous</button>
+                <button id="btn-next-page" class="btn btn-secondary btn-sm">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 3: SAVINGS GOALS ==================== -->
+        <div id="view-goals" class="spa-view" style="display: none;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+            <div>
+              <h3 style="font-size: 1.25rem; font-weight: 700;">Financial Goals & Milestones</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Completion dates are dynamically projected using your authentic monthly net savings velocity.</p>
+            </div>
+            <button id="btn-open-goal-modal" class="btn btn-primary">+ Create New Target</button>
+          </div>
+          <div id="goals-container" class="goals-grid"></div>
+        </div>
+
+        <!-- ==================== VIEW 3B: BUDGETS & ALERTS ==================== -->
+        <div id="view-budgets" class="spa-view" style="display: none;">
+          <div style="margin-bottom: 20px;">
+            <h3 style="font-size: 1.25rem; font-weight: 700;">Monthly Category Budgets & Burn-Rate Alerts</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Set spending caps per category and track daily burn-rate pace before overspending occurs.</p>
+          </div>
+          <div id="budgets-kpi-summary" class="kpi-grid" style="margin-bottom: 20px;"></div>
+          <form id="budget-upsert-form" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;">
+            <div style="flex: 2; min-width: 180px;">
+              <label for="budget-category-select" style="display:block; font-size:0.78rem; color:var(--text-secondary); margin-bottom:4px;">Expense Category</label>
+              <select id="budget-category-select" class="form-control" required></select>
+            </div>
+            <div style="flex: 1; min-width: 130px;">
+              <label for="budget-limit-input" style="display:block; font-size:0.78rem; color:var(--text-secondary); margin-bottom:4px;">Monthly Limit</label>
+              <input type="number" id="budget-limit-input" class="form-control" step="1" min="1" placeholder="500" required>
+            </div>
+            <div style="flex: 1; min-width: 130px;">
+              <label for="budget-threshold-input" style="display:block; font-size:0.78rem; color:var(--text-secondary); margin-bottom:4px;">Alert At</label>
+              <select id="budget-threshold-input" class="form-control">
+                <option value="0.75">75% Used</option>
+                <option value="0.8" selected>80% Used</option>
+                <option value="0.9">90% Used</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Budget Cap</button>
+          </form>
+          <div id="budgets-grid" class="kpi-grid"></div>
+        </div>
+
+        <!-- ==================== VIEW 3C: SUBSCRIPTIONS & BILLS ==================== -->
+        <div id="view-subscriptions" class="spa-view" style="display: none;">
+          <div style="margin-bottom: 20px;">
+            <h3 style="font-size: 1.25rem; font-weight: 700;">Recurring Bills & Subscription Manager</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Track renewals, catch price hikes, and simulate annual savings by toggling plans on or off.</p>
+          </div>
+          <div id="subs-manager-kpis" class="kpi-grid" style="margin-bottom: 20px;"></div>
+          <form id="custom-sub-form" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;">
+            <div style="flex: 2; min-width: 180px;">
+              <label for="sub-name-input" style="display:block; font-size:0.78rem; color:var(--text-secondary); margin-bottom:4px;">Recurring Bill / Service Name</label>
+              <input type="text" id="sub-name-input" class="form-control" placeholder="e.g. Adobe Creative Cloud" required>
+            </div>
+            <div style="flex: 1; min-width: 120px;">
+              <label for="sub-amount-input" style="display:block; font-size:0.78rem; color:var(--text-secondary); margin-bottom:4px;">Monthly Cost</label>
+              <input type="number" id="sub-amount-input" class="form-control" step="0.01" min="0.5" placeholder="29.99" required>
+            </div>
+            <div style="flex: 1; min-width: 110px;">
+              <label for="sub-day-input" style="display:block; font-size:0.78rem; color:var(--text-secondary); margin-bottom:4px;">Billing Day (1-28)</label>
+              <input type="number" id="sub-day-input" class="form-control" min="1" max="28" value="15" required>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Track Bill</button>
+          </form>
+          <div id="subs-manager-list" style="display: flex; flex-direction: column; gap: 12px;"></div>
+        </div>
+
+        <!-- ==================== VIEW 3D: NET WORTH & DEBT ==================== -->
+        <div id="view-wealth" class="spa-view" style="display: none;">
+          <div style="margin-bottom: 20px;">
+            <h3 style="font-size: 1.25rem; font-weight: 700;">Net Worth & Debt Payoff Simulator</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Compare Debt Avalanche vs. Debt Snowball strategies alongside your total assets and liabilities.</p>
+          </div>
+          <div id="wealth-kpis" class="kpi-grid" style="margin-bottom: 20px;"></div>
+          <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong>Extra Monthly Debt Payment Pool</strong>
+              <span id="wealth-extra-val" class="badge badge-income">+$200.00/mo</span>
+            </div>
+            <input type="range" id="wealth-extra-slider" class="sim-slider" min="0" max="3000" step="50" value="200" style="width:100%;">
+          </div>
+          <div id="wealth-payoff-comparison" class="kpi-grid" style="margin-bottom: 24px;"></div>
+          <form id="wealth-item-form" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
+              <select id="wealth-kind-input" class="form-control">
+                <option value="asset">Asset (+)</option>
+                <option value="debt">Debt / Loan (-)</option>
+              </select>
+              <input type="text" id="wealth-name-input" class="form-control" placeholder="Account Name (e.g. High-Yield Savings)" required>
+              <select id="wealth-cat-input" class="form-control">
+                <option value="Cash">Cash / Checking</option>
+                <option value="Investment">Investment / Stocks</option>
+                <option value="Property">Property</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Loan">Auto / Student Loan</option>
+              </select>
+              <input type="number" id="wealth-balance-input" class="form-control" step="0.01" min="0" placeholder="Current Balance" required>
+            </div>
+            <div id="wealth-debt-fields" style="display:none; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <input type="number" id="wealth-apr-input" class="form-control" step="0.1" min="0" max="100" placeholder="APR % (e.g. 21.5)">
+              <input type="number" id="wealth-minpay-input" class="form-control" step="1" min="0" placeholder="Minimum Monthly Payment">
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">+ Add Account Item</button>
+            </div>
+          </form>
+          <div id="wealth-items-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+
+        <!-- ==================== VIEW 4: ML FORECASTING & SIMULATOR ==================== -->
+        <div id="view-forecasting" class="spa-view" style="display: none;">
+          
+          <!-- Top Forecast Card -->
+          <div class="kpi-grid">
+            <div class="kpi-card" style="grid-column: span 2;">
+              <div class="kpi-header">
+                <span class="kpi-title" id="pred-label">Next Month Forecast</span>
+                <span id="pred-trend" class="badge badge-info">STABLE</span>
+              </div>
+              <div id="pred-amount" class="kpi-value" style="font-size: 2.4rem; color: var(--brand-primary);">$0.00</div>
+              <div class="kpi-footer" style="flex-wrap: wrap; gap: 8px;">
+                <span id="pred-confidence" class="badge badge-warning">LOW CONFIDENCE</span>
+                <span id="pred-model-desc">Walk-forward MAE model selection (Ridge vs. Last Month vs. 3-Month Avg)</span>
+              </div>
+              <div id="pred-mae-comparison" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;"></div>
+            </div>
+          </div>
+
+          <!-- Interactive What-If Scenario Simulator -->
+          <div class="simulator-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+              <div>
+                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                  <span>🎛️</span> Interactive "What-If" Budget Simulator
+                </h3>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">
+                  Simulate habit changes in real time. The ML model recalculates future outflows and savings velocity.
+                </p>
+              </div>
+              <span class="badge badge-info">Live Simulation</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 20px;">
+              <!-- Sliders Column -->
+              <div>
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span>Cut Dining & Takeout</span>
+                    <span id="sim-dining-val" class="badge badge-warning">-0%</span>
+                  </div>
+                  <input type="range" id="sim-dining" class="sim-slider" min="0" max="60" value="0" step="5">
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span>Cut Shopping & Gadgets</span>
+                    <span id="sim-shopping-val" class="badge badge-warning">-0%</span>
+                  </div>
+                  <input type="range" id="sim-shopping" class="sim-slider" min="0" max="60" value="0" step="5">
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span>Trim Entertainment & Subscriptions</span>
+                    <span id="sim-ent-val" class="badge badge-warning">-0%</span>
+                  </div>
+                  <input type="range" id="sim-ent" class="sim-slider" min="0" max="60" value="0" step="5">
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span>Monthly Income Adjustment</span>
+                    <span id="sim-income-val" class="badge badge-income">+$0</span>
+                  </div>
+                  <input type="range" id="sim-income" class="sim-slider" min="-500" max="2000" value="0" step="100">
+                </div>
+              </div>
+
+              <!-- Real-Time Impact Counters -->
+              <div style="background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Simulated Monthly Outflow</div>
+                  <div id="sim-res-expense" style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary); margin: 4px 0;">$0.00</div>
+                  <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                    <span id="sim-res-monthly-boost" class="badge badge-income">+0.00/mo</span>
+                    <span id="sim-res-annual-boost" class="badge badge-income" style="font-weight: 800;">+0.00/yr</span>
+                  </div>
+                  <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">
+                    New Savings Rate: <strong id="sim-res-rate" style="color: var(--brand-primary);">0.0%</strong>
+                  </div>
+                  <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                    Milestone Pace: <strong id="sim-res-fund" style="color: var(--color-success);">Analyzing...</strong>
+                  </div>
+                </div>
+                <div id="sim-res-rec" style="font-size: 0.78rem; font-style: italic; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 8px; margin-top: 10px;">
+                  Adjust sliders above to preview how small decisions compound.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Backtest Chart & Forecast List -->
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Backtesting: Actual vs. Model Predicted Expense</h3>
+                <span class="badge badge-info">Model Accuracy</span>
+              </div>
+              <div class="chart-container">
+                <canvas id="actual-vs-pred-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Projected Category Allocations</h3>
+              </div>
+              <div id="category-forecast-list" style="display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 300px;">
+                <!-- Populated via ml_views.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== VIEW 5: ANOMALIES ==================== -->
+        <div id="view-anomalies" class="spa-view" style="display: none;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+            <div>
+              <h3 style="font-size: 1.2rem; font-weight: 700;">Isolation Forest Outlier Detection</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Transactions flagged due to statistical deviations from your category median or overall spending patterns.</p>
+            </div>
+            <span id="anomalies-count-badge" class="badge badge-warning">0 Flagged</span>
+          </div>
+          <div id="anomalies-list-container"></div>
+        </div>
+
+        <!-- ==================== VIEW 6: CLUSTERS ==================== -->
+        <div id="view-clusters" class="spa-view" style="display: none;">
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 1.2rem; font-weight: 700;">K-Means Spending Behavior Clustering</h3>
+            <p id="clusters-summary-text" style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">Analyzing behavioral patterns across discretionary and essential spending.</p>
+          </div>
+          <div id="clusters-container" class="cluster-grid"></div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add Transaction Modal -->
+  <div id="add-tx-modal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Record New Transaction</h3>
+        <button id="btn-close-add-modal" class="btn btn-icon" style="background: transparent; border: none; font-size: 1.1rem;">✕</button>
+      </div>
+      <form id="add-tx-form">
+        <div class="modal-body">
+          <div style="background: var(--bg-primary); border: 1px dashed var(--border-subtle); border-radius: var(--radius-md); padding: 12px; margin-bottom: 14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <span style="font-size:0.82rem; font-weight:600; color:var(--text-primary);">🧾 Auto-Scan Receipt (PDF / Photo / TXT)</span>
+              <label for="receipt-scan-input" class="btn btn-secondary btn-sm" style="cursor:pointer; margin:0;">Choose Receipt</label>
+              <input type="file" id="receipt-scan-input" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" style="display:none;">
+            </div>
+            <div id="receipt-scan-status" style="font-size:0.75rem; color:var(--brand-primary); margin-top:6px;"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tx-type">Transaction Type</label>
+              <select id="tx-type" class="form-control" required>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tx-amount">Amount</label>
+              <input type="number" step="0.01" min="0.01" id="tx-amount" class="form-control" placeholder="0.00" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tx-date">Date</label>
+              <input type="date" id="tx-date" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="tx-category">Category</label>
+              <select id="tx-category" class="form-control">
+                <option value="">Select Category</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="tx-desc">Description / Payee</label>
+            <input type="text" id="tx-desc" class="form-control" placeholder="e.g. Whole Foods Groceries" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tx-method">Payment Method</label>
+              <select id="tx-method" class="form-control">
+                <option value="Debit Card">Debit Card</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cash">Cash</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tx-input-currency">Entry Currency (Auto-Converts)</label>
+              <select id="tx-input-currency" class="form-control">
+                <option value="USD">USD ($)</option>
+                <option value="INR">INR (₹)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD ($)</option>
+                <option value="AUD">AUD ($)</option>
+                <option value="JPY">JPY (¥)</option>
+              </select>
+            </div>
+          </div>
+
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-secondary); cursor:pointer; margin-top:4px;">
+            <input type="checkbox" id="tx-tax-deductible">
+            <span>🧾 Tag as Tax Deductible / Business Write-Off</span>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('add-tx-modal').classList.remove('active')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Savings Goal Modal -->
+  <div id="add-goal-modal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Create New Savings Target</h3>
+        <button id="btn-close-goal-modal" class="btn btn-icon" style="background: transparent; border: none; font-size: 1.1rem;">✕</button>
+      </div>
+      <form id="add-goal-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="goal-title">Target Title</label>
+            <input type="text" id="goal-title" class="form-control" placeholder="e.g. Emergency Reserve, Summer Vacation" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="goal-target">Target Amount ($)</label>
+              <input type="number" step="0.01" min="1" id="goal-target" class="form-control" placeholder="10000.00" required>
+            </div>
+            <div class="form-group">
+              <label for="goal-current">Current Saved Funds ($)</label>
+              <input type="number" step="0.01" min="0" id="goal-current" class="form-control" placeholder="0.00">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="goal-date">Target Date (Optional)</label>
+              <input type="date" id="goal-date" class="form-control">
+            </div>
+            <div class="form-group">
+              <label for="goal-cat">Category</label>
+              <select id="goal-cat" class="form-control">
+                <option value="Emergency Fund">Emergency Fund</option>
+                <option value="Travel & Vacation">Travel & Vacation</option>
+                <option value="Investment & Wealth">Investment & Wealth</option>
+                <option value="Major Purchase">Major Purchase</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('add-goal-modal').classList.remove('active')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Target</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CSV Bank Statement Upload Modal -->
+  <div id="csv-upload-modal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Import Bank Statement (CSV)</h3>
+        <button id="btn-close-csv-modal" class="btn btn-icon" style="background: transparent; border: none; font-size: 1.1rem;">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">
+          Our intelligent CSV engine automatically sniffs common bank column formats (Date, Description, Amount, Category).
+        </p>
+
+        <div id="csv-dropzone" class="dropzone">
+          <div class="dropzone-icon">📁</div>
+          <div class="dropzone-text">Click to choose file or drag & drop</div>
+          <div class="dropzone-hint">Standard CSV statement from Chase, Bank of America, Wells Fargo, etc.</div>
+          <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--text-muted); margin-top:10px; cursor:pointer;">
+          <input type="checkbox" id="csv-allow-duplicates">
+          <span>Allow importing rows that match existing transactions (Duplicate Guard ON by default)</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('csv-upload-modal').classList.remove('active')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3D SPATIAL AI CHAT ASSISTANT ==================== -->
+  <button type="button" id="chat-fab-btn" class="chat-fab" title="Open 3D AI Financial Assistant" aria-label="Open 3D AI Financial Assistant">
+    <canvas id="chat-fab-canvas"></canvas>
+  </button>
+
+  <div id="chat-drawer" class="chat-drawer">
+    <div class="chat-header">
+      <div class="chat-header-title">
+        <div class="chat-header-orb-wrap">
+          <canvas id="chat-header-orb"></canvas>
+        </div>
+        <span>3D Financial AI Core</span>
+        <span class="chat-badge">Spatial</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <button id="btn-voice-toggle" class="btn btn-icon btn-sm" style="background: transparent; border: none; color: #FFF; font-size: 1rem;" title="Voice output: OFF">🔇</button>
+        <button id="btn-close-chat" class="btn btn-icon btn-sm" style="background: transparent; border: none; color: #FFF; font-size: 1.1rem; cursor: pointer;">✕</button>
+      </div>
+    </div>
+
+    <div id="chat-body" class="chat-body">
+      <div class="chat-msg chat-msg-bot">
+        👋 Hello! I am your AI Financial Assistant. You can type or <strong>click the microphone 🎙️</strong> to ask me spending questions, savings calculations, or next month forecasts.
+      </div>
+    </div>
+
+    <div id="chat-chips" class="chat-chips">
+      <button class="chip-btn" data-query="Can you show my income and expenses in PDF format?">📄 PDF Statement</button>
+      <button class="chip-btn" data-query="Where am I spending the most?">Where am I spending the most?</button>
+      <button class="chip-btn" data-query="How much did I save this month?">How much did I save this month?</button>
+      <button class="chip-btn" data-query="Predict my next month's spending">Predict my next month's spending</button>
+      <button class="chip-btn" data-query="How can I reduce my monthly expenses?">How can I reduce expenses?</button>
+    </div>
+
+    <form id="chat-form" class="chat-input-bar">
+      <button type="button" id="btn-voice-input" class="btn btn-icon btn-sm" style="border: none; background: transparent; font-size: 1.1rem; cursor: pointer;" title="Speak question">🎙️</button>
+      <input type="text" id="chat-input" placeholder="Type or click 🎙️ to ask..." required autocomplete="off">
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </div>
+
+  <!-- Application Bootstrap -->
+  <script type="module">
+    import { api } from '/static/js/api.js?v=20261129d';
+    import { checkAuth, initLogout } from '/static/js/auth.js?v=20261129d';
+    import { initTheme } from '/static/js/theme.js?v=20261129d';
+    import { loadUserProfile, loadDashboardMetrics, initNavigation, formatCurrency, initCurrencySwitcher } from '/static/js/dashboard.js?v=20261129d';
+    import { initTransactions, loadTransactionsList } from '/static/js/transactions.js?v=20261129d';
+    import { initMLViews } from '/static/js/ml_views.js?v=20261129d';
+    import { initGoals, loadGoalsList } from '/static/js/goals.js?v=20261129d';
+    import { initBudgets, loadBudgetsDashboard } from '/static/js/budgets.js?v=20261129d';
+    import { initSubscriptionsManager, loadSubscriptionsManager } from '/static/js/subscriptions.js?v=20261129d';
+    import { initWealthTracker, loadWealthSummary } from '/static/js/wealth.js?v=20261129d';
+    import { initSimulator } from '/static/js/simulator.js?v=20261129d';
+    import { initChatAssistant } from '/static/js/chat.js?v=20261129d';
+    import { mountPlasmaSphere } from '/static/js/sphere_3d.js?v=20261129d';
+    import { initGraphModeToggle } from '/static/js/charts_mode.js?v=20261129d';
+
+    let ambient3D = null;
+    let overviewOrb3D = null;
+
+    function initStudio3D() {
+      const ambientCanvas = document.getElementById('studio-ambient-canvas');
+      if (ambientCanvas) {
+        ambient3D = mountPlasmaSphere(ambientCanvas, {
+          radius: 2.6,
+          cameraZ: 6.2,
+          latCount: 54,
+          lonCount: 22,
+          segments: 80,
+          particleCount: 1100,
+          opacity: 0.36,
+          ambient: true,
+        });
+      }
+
+      const orbCanvas = document.getElementById('overview-orb-canvas');
+      if (orbCanvas) {
+        overviewOrb3D = mountPlasmaSphere(orbCanvas, {
+          radius: 1.85,
+          cameraZ: 4.5,
+          latCount: 72,
+          lonCount: 30,
+          segments: 90,
+          particleCount: 1600,
+          opacity: 0.92,
+          ambient: false,
+        });
+      }
+
+      const toggle3dBtn = document.getElementById('btn-studio-toggle-3d');
+      if (toggle3dBtn) {
+        const sync3DLabel = () => {
+          const isPaused = overviewOrb3D ? overviewOrb3D.isPaused() : (ambient3D ? ambient3D.isPaused() : false);
+          toggle3dBtn.textContent = isPaused ? 'Play 3D' : 'Pause 3D';
+        };
+        sync3DLabel();
+        toggle3dBtn.addEventListener('click', () => {
+          let nextPaused = false;
+          if (ambient3D) nextPaused = ambient3D.togglePause();
+          if (overviewOrb3D) nextPaused = overviewOrb3D.togglePause();
+          window.dispatchEvent(new CustomEvent('finance:toggle3d', { detail: { paused: nextPaused } }));
+          sync3DLabel();
+        });
+      }
+
+      document.querySelectorAll('.studio-orb-mode').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-mode');
+          if (overviewOrb3D) overviewOrb3D.setMode(mode);
+          if (ambient3D) ambient3D.setMode(mode);
+        });
+      });
+    }
+
+    async function refreshOverviewSubscriptionsPreview() {
+      try {
+        const subsData = await api.getSubscriptions();
+        const subBadge = document.getElementById('sub-count-badge');
+        const subList = document.getElementById('subscriptions-list-preview');
+        if (subBadge) subBadge.textContent = `${subsData.active_subscription_count} Detected (${formatCurrency(subsData.total_annual_commitment)}/yr)`;
+        if (subList) {
+          if (subsData.subscriptions.length === 0) {
+            subList.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem; padding: 12px;">No recurring subscriptions detected.</div>';
+          } else {
+            subList.innerHTML = subsData.subscriptions.slice(0, 5).map(s => `
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: var(--bg-primary); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); font-size: 0.84rem;">
+                <div>
+                  <strong style="color: var(--text-primary);">${s.merchant}</strong>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">Renews approx ${s.next_expected_date}</div>
+                </div>
+                <div style="text-align: right;">
+                  <strong style="color: var(--color-danger);">${formatCurrency(s.amount)}/mo</strong>
+                  <div style="font-size: 0.72rem; color: var(--brand-primary);">${s.suggestion}</div>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load subscriptions:', e);
+      }
+    }
+
+    async function refreshAllDependentViews() {
+      await Promise.all([
+        refreshOverviewSubscriptionsPreview(),
+        initMLViews(),
+        loadGoalsList(),
+        loadBudgetsDashboard(),
+        loadSubscriptionsManager(),
+        loadWealthSummary(),
+      ]);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initTheme();
+      checkAuth();
+      initLogout();
+      initNavigation();
+      initGraphModeToggle();
+      initStudio3D();
+
+      await loadUserProfile();
+      await loadDashboardMetrics();
+      await initTransactions();
+      await initMLViews();
+      await initGoals();
+      await initBudgets();
+      await initSubscriptionsManager();
+      await initWealthTracker();
+      initSimulator();
+      initChatAssistant();
+      await refreshOverviewSubscriptionsPreview();
+
+      initCurrencySwitcher(async () => {
+        await Promise.all([
+          loadTransactionsList(1),
+          refreshAllDependentViews(),
+        ]);
+      });
+
+      window.addEventListener('finance:dataChanged', async () => {
+        await refreshAllDependentViews();
+      });
+
+      window.addEventListener('finance:tabChanged', async (e) => {
+        const viewId = e.detail?.viewId;
+        if (viewId === 'view-forecasting' || viewId === 'view-anomalies' || viewId === 'view-clusters') {
+          await initMLViews();
+        } else if (viewId === 'view-subscriptions') {
+          await loadSubscriptionsManager();
+        } else if (viewId === 'view-budgets') {
+          await loadBudgetsDashboard();
+        } else if (viewId === 'view-wealth') {
+          await loadWealthSummary();
+        } else if (viewId === 'view-goals') {
+          await loadGoalsList();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

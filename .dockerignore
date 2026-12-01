@@ -1,0 +1,15 @@
+.git
+.github
+**/__pycache__
+**/*.pyc
+**/.env
+backend/*.db
+backend/*.sqlite3
+backend/tests
+*.pdf
+large_amount*.csv
+random_bank*.csv
+backend/export_*.py
+*.log
+.DS_Store
+Thumbs.db

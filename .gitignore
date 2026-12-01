@@ -1,0 +1,40 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+!backend/.env.example
+
+# Database Files
+*.db
+*.sqlite
+*.sqlite3
+test_*.db
+
+# Personal Exports & Temporary Statements
+*.pdf
+large_amount*.csv
+random_bank*.csv
+export_*.py
+*adnan*
+
+# Logs
+*.log
+
+# Operating System Files
+.DS_Store
+Thumbs.db
